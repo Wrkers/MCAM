@@ -1,0 +1,24 @@
+# TA-MCAM项目依赖
+
+# 数据处理
+numpy>=1.19.0
+nibabel>=3.2.0  # NIfTI文件处理
+scipy>=1.7.0
+
+# 配置管理
+PyYAML>=5.4.0
+
+# 进度条
+tqdm>=4.62.0
+
+# 可视化（可选）
+matplotlib>=3.3.0
+tensorboard>=2.5.0
+
+# 其他工具
+scikit-learn>=0.24.0
+
+# 内置基线源码提示
+# - 3D U-Net (3DUnetCNN) 与 RFNet 已随仓库提供，无需额外 pip 安装
+# - 如需切换为官方仓库，可手动执行：
+#   pip install git+https://github.com/wolny/pytorch-3dunet.git

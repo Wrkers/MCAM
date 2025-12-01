@@ -1,0 +1,64 @@
+# TA-MCAM默认配置文件
+
+# 数据配置
+data:
+  data_root: './data/brats'  # BraTS数据根目录
+  dataset_kwargs:
+    modalities: ['flair', 't1ce', 't1', 't2']
+    normalize: true
+    normalize_method: 'z_score'
+    augment: true  # 训练时启用数据增强
+    target_shape: [128, 128, 128]  # 目标形状 (H, W, D)
+    missing_prob: 0.2  # 训练时模态缺失概率
+    # missing_modalities: null  # 指定缺失模态（可选）
+
+# 模型配置
+model:
+  type: 'rfnet'  # 模型类型：'rfnet'（主要基线模型）或 'unet3d'（前期验证用）
+  num_classes: 4  # 分割类别数（背景、WT、TC、ET）
+  insert_position: 'x3_x4'  # TA-MCAM插入位置（仅RFNet）：可选'x3','x4','x3_x4','all'
+  # UNet3D相关配置（仅当type='unet3d'时使用）
+  num_modalities: 4  # 模态数量（FLAIR, T1ce, T1, T2）
+  base_channels: 64  # UNet3D基础通道数
+  num_levels: 4  # 编码器/解码器层数
+  # TA-MCAM配置（in_channels会自动计算）
+  tamcam_kwargs:
+    num_modalities: 4
+    num_regions: 3
+    router_hidden_dim: 256
+    num_heads: 8
+    dropout: 0.1
+    use_residual: true
+    fusion_type: 'weighted_sum'  # 'weighted_sum' 或 'attention'
+
+# 训练配置
+training:
+  batch_size: 2
+  num_epochs: 100
+  learning_rate: 1e-4
+  weight_decay: 1e-4
+  save_interval: 10  # 每N个epoch保存一次检查点
+  use_amp: true  # 启用混合精度训练
+  distributed: false  # 是否使用分布式训练
+  # 损失函数配置
+  loss:
+    dice_weight: 0.6  # Dice损失权重
+    ce_weight: 0.4  # CrossEntropy损失权重
+    ignore_background: true  # 是否忽略背景类
+  # 学习率调度器（可选）
+  scheduler:
+    type: 'StepLR'
+    step_size: 30
+    gamma: 0.1
+  # 或者使用余弦退火
+  # scheduler:
+  #   type: 'CosineAnnealingLR'
+
+# 日志和检查点
+log_dir: './logs'
+checkpoint_dir: './checkpoints'
+
+# 其他配置
+seed: 42
+num_workers: 4  # 数据加载工作进程数
+
